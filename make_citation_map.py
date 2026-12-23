@@ -47,11 +47,18 @@ def load(geojson, index_html="index.html"):
     g = gpd.read_file(geojson)
     g = g[g["NAME"] != "Antarctica"].copy()
 
+    # Site names that differ from Natural Earth's (the site follows the name
+    # printed in the citing work): site name -> Natural Earth NAME.
+    ALIASES = {"Türkiye": "Turkey"}
+
     def key(r):
         for col in ("NAME", "NAME_EN", "NAME_LONG", "ADMIN"):
             v = r.get(col)
             if isinstance(v, str) and v in want:
                 return v
+        for site, ne in ALIASES.items():
+            if site in want and r.get("NAME") == ne:
+                return site
         return None
 
     g["match"] = g.apply(key, axis=1)
